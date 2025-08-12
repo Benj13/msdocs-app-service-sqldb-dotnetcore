@@ -27,6 +27,16 @@ builder.Services.AddControllersWithViews();
 // Add App Service logging
 builder.Logging.AddAzureWebAppDiagnostics();
 
+builder.Services.AddSwaggerGen(c =>
+{
+    c.EnableAnnotations();
+    var websiteHostname = Environment.GetEnvironmentVariable("WEBSITE_HOSTNAME");
+    if (!string.IsNullOrEmpty(websiteHostname))
+    {
+        c.AddServer(new Microsoft.OpenApi.Models.OpenApiServer { Url = $"https://{websiteHostname}" });
+    }
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -47,5 +57,8 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Todos}/{action=Index}/{id?}");
+
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.Run();
